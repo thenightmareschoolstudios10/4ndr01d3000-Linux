@@ -1,0 +1,32 @@
+name: Debian CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Check shell syntax
+        run: bash -n boot.sh KERNEL.sh P41NT.sh
+
+      - name: Check Python syntax
+        run: python -m py_compile AI.py
+
+      - name: Smoke-test system startup
+        run: |
+          chmod +x boot.sh KERNEL.sh P41NT.sh
+          printf 'data\nsair\n' | TERM=dumb ./boot.sh
